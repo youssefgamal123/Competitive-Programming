@@ -120,6 +120,9 @@ Keywords:
 
 Pattern:
 
+Why shrink when valid? Because we already have a valid candidate, and we want to minimize its size.
+
+
 while (valid) {
     update answer;
     left++;
@@ -203,6 +206,158 @@ Reality check
 If you follow this:
 
 You can solve most sliding window problems consistently.
+
+Sliding Window Pattern: Exactly K = AtMost(K) - AtMost(K-1)
+Important Pattern
+ Counting Subarrays
+
+When to use
+Use this technique when a problem asks you to count the number of contiguous subarrays satisfying exactly K occurrences, distinct elements, or a particular property, and counting at most K is easier.
+Core idea
+Instead of counting subarrays with exactly K directly, calculate:
+
+{Exactly(K) = AtMost(K) - AtMost(K-1)}
+
+
+- AtMost(K): Number of subarrays satisfying the condition at most K times.
+- AtMost(K-1): Number of subarrays satisfying it at most K-1 times.
+- Their difference gives the number satisfying it exactly K times.
+Generic template (C++)
+
+int atMost(vector<int>& nums, int k) {
+
+    if (k < 0) return 0;
+
+    int left = 0;
+    int count = 0;
+    int sum = 0;
+
+    for (int right = 0; right < nums.size(); right++) {
+
+        // Expand window
+        sum += nums[right];
+
+        // Restore validity
+        while (sum > k) {
+            sum -= nums[left];
+            left++;
+        }
+
+        // Count all valid subarrays ending at right
+        count += right - left + 1;
+    }
+
+    return count;
+}
+
+int exactlyK(vector<int>& nums, int k) {
+
+    return atMost(nums, k) - atMost(nums, k - 1);
+}
+
+
+
+Note: This particular template tracks subarray sum and assumes non-negative elements. For other properties, modify the window state and validity condition.
+Why does right - left + 1 work?
+If [left, right] is a valid window, every subarray ending at right and starting between left and right is also valid.
+
+For example:
+nums = [1, 0, 1]
+       L     R
+
+
+The valid subarrays ending at R are:
+[1, 0, 1]
+   [0, 1]
+      [1]
+
+
+Therefore:
+\[
+count += right-left+1
+\]
+
+Example walkthrough
+nums = [1, 0, 1, 0, 1]
+goal = 2
+
+
+We calculate:
+AtMost(2) = 14
+AtMost(1) = 10
+
+Exactly(2) = 14 - 10 = 4
+
+
+Answer: 4.
+Problems to practice
+1. Binary Subarrays With Sum
+Medium
+
+LeetCode 930
+
+Count subarrays with sum exactly goal.
+
+Direct application of the pattern.
+2. Subarrays with K Different Integers
+Hard
+
+LeetCode 992
+
+Count subarrays containing exactly K distinct integers.
+
+AtMost(K) uses a frequency HashMap.
+3. Count Number of Nice Subarrays
+Medium
+
+LeetCode 1248
+
+Count subarrays containing exactly K odd numbers.
+
+Transform the problem into counting odd numbers.
+4. Count Subarrays With Fixed Bounds
+Hard
+
+LeetCode 2444
+
+Count subarrays with a specified minimum and maximum.
+
+Related counting pattern, but uses a different approach.
+
+Complexity
+Metric	Complexity
+Time	O(n)
+Auxiliary space	O(1) for sum-based version
+HashMap variant	O(n) time, O(n) worst-case space
+Interview recognition tip
+Whenever you see:
+- Exactly K distinct characters.
+- Exactly K different integers.
+- Exactly K odd numbers.
+- Subarrays with sum exactly K (non-negative elements).
+Think:
+
+Can I count AtMost(K) and subtract AtMost(K-1)?
+
+That's the pattern worth remembering.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

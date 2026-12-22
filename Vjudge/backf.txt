@@ -1,0 +1,508 @@
+class Solution {
+public:
+
+     vector<vector<int>> res;
+      vector <int> curr;
+
+
+        void solve (int index, int numssize , vector<int>& numss ){
+
+          if (index == numssize){
+            res.push_back(curr);
+            return;
+          }
+
+          curr.push_back(numss[index]);     // do
+          solve (index+1 , numssize,numss); // recurncese
+
+            curr.pop_back(); // undo
+            solve (index+1 , numssize,numss);
+
+
+
+
+
+        }
+
+
+
+
+    vector<vector<int>> subsets(vector<int>& nums) {
+
+
+        solve(0 , nums.size(), nums);
+        return res;
+
+
+
+
+    }
+};
+
+
+class Solution {
+public:
+
+    vector<vector<int>> res;
+    vector<int> curr;
+
+        void solve(int index, vector<int>&elements,int sum , int target){
+
+            if (sum == target){
+                res.push_back(curr);
+                return;
+            }
+
+
+            if (sum > target){
+                return;
+            }
+
+            if (index == elements.size()){
+                return;
+            }
+
+            curr.push_back(elements[index]);
+
+            solve(index,elements,
+              sum + elements[index] , target);
+
+            curr.pop_back();
+
+
+
+            solve(index +1 ,elements,
+              sum , target);
+
+
+        }
+
+
+
+    vector<vector<int>> combinationSum(vector<int>& nums, int target) {
+
+
+        solve(0,nums,0,target);
+
+        return res;
+
+    }
+};
+
+
+class Solution {
+public:
+
+
+
+    vector<vector<int>>res;
+    vector<int> curr;
+
+
+    void sol (vector<int>& nums , int index , int target,   int sum ) {
+
+
+       if (sum==target){
+        res.push_back(curr);
+        return;
+       }
+
+       if (index == nums.size()){
+        return;
+       }
+
+        if(sum > target){
+        return;
+        }
+
+       curr.push_back(nums[index]);
+       sol(nums,index+1,target,sum+nums[index]);
+
+       curr.pop_back();
+
+
+        int nextIndex = index;
+
+        while(nextIndex+1 < nums.size() && nums[nextIndex] == nums[nextIndex+1] ){
+            nextIndex++;
+        }
+
+
+        sol(nums,nextIndex+1,target,sum);
+
+    }
+
+
+    vector<vector<int>> combinationSum2(vector<int>& candidates, int target) {
+
+
+        sort(candidates.begin(),candidates.end());
+
+        sol(candidates,0,target,0);
+
+        return res;
+
+
+    }
+};
+
+
+class Solution {
+public:
+
+    vector<vector<int>> res;
+    vector<int> curr;
+    vector<bool> used;
+
+    void generatePermutations(vector<int>& nums) {
+
+        if (curr.size() == nums.size()) {
+            res.push_back(curr);
+            return;
+        }
+
+        for (int i = 0; i < nums.size(); i++) {
+
+            if (used[i])
+                continue;
+
+
+            used[i] = true;
+            curr.push_back(nums[i]);
+
+            generatePermutations(nums);
+
+
+            curr.pop_back();
+            used[i] = false;
+        }
+    }
+
+    vector<vector<int>> permute(vector<int>& nums) {
+
+        used.resize(nums.size(), false);
+
+        generatePermutations(nums);
+
+        return res;
+    }
+};
+class Solution {
+public:
+
+      vector<vector<bool>> vis;
+
+      int dx [4] = {1,-1,0,0};
+      int dy [4] = {0,0,1,-1};
+
+        bool flag = false;
+
+        void solve (int rr , int cc , string curr , string word,vector<vector<char>>& grid){
+
+         vis[rr][cc] = true;
+
+            if (curr == word){
+                flag = true;
+                return;
+            }
+
+
+
+         for (int i = 0 ; i < 4 ; i++){
+
+           int nr = rr +dx[i];
+           int nc = cc + dy[i];
+
+
+            if (nr < 0 || nr >= grid.size() || nc < 0 || nc >= grid[0].size() ){
+                continue;
+            }
+
+           if (vis[nr][nc]){
+            continue;
+           }
+
+
+
+            curr.push_back(grid[nr][nc]);
+            solve(nr,nc,curr,word,grid);
+
+            curr.pop_back();
+
+         }
+        vis[rr][cc] = false;
+
+
+        }
+
+
+
+
+    bool exist(vector<vector<char>>& board, string word) {
+
+        char begining = word[0];
+        string strtcurrent;
+        strtcurrent.push_back(begining);
+
+        vis.resize(board.size(),
+        vector<bool>(board[0].size())
+
+
+        );
+
+
+        for (int r = 0 ; r<  board.size();r++){
+
+           for (int c = 0 ; c < board[r].size();c++){
+
+              if (board[r][c]  == begining){
+                solve(r,c,strtcurrent,word,board);
+              }
+
+
+
+           }
+
+
+        }
+
+
+        return flag;
+
+    }
+};
+
+    class Solution {
+    public:
+        bool checkInclusion(string s1, string s2) {
+
+           unordered_map <char,int> windowfreq , s1freq;
+
+
+          for (char c : s1){
+           s1freq[c]++;
+
+          }
+
+
+
+          int left = 0;
+
+          for (int right =  0 ; right < s2.size();right++){
+
+            windowfreq[s2[right]]++;
+
+            if (right-left+1 > s1.size()){
+              windowfreq[s2[left]]--;
+
+              if (windowfreq[s2[left]] ==  0 ){
+                windowfreq.erase(s2[left]);
+
+              }
+             left++;
+
+            }
+
+
+           if (windowfreq == s1freq){
+              return true;
+          }
+
+
+          }
+
+
+
+
+
+
+          return false;
+
+
+
+
+        }
+    };
+
+class Solution {
+public:
+    int characterReplacement(std::string s, int k) {
+
+
+        unordered_map <char,int> cout;
+
+        int left = 0;
+        int res = 0;
+
+        int maxfreq = 0;
+
+
+        for (int right = 0 ; right<s.size();right++){
+
+              cout[s[right]]++;
+              maxfreq= max (cout[s[right]] , maxfreq);
+
+
+              while ((right-left +1) -maxfreq > k ){
+
+
+                cout[s[left]]--;
+                left++;
+              }
+
+              res= max (res,right-left+1);
+
+
+
+        }
+
+
+        return res;
+
+    }
+};
+
+class Solution {
+public:
+    string minWindow(string s, string t) {
+
+        if (s.size() < t.size()) return "";
+
+        unordered_map<char,int> counT;
+        for (char ch : t) {
+            counT[ch]++;
+        }
+
+        unordered_map<char,int> windowCount;
+
+        int left = 0;
+        int minWindow = INT_MAX;
+        int start = 0;              // <-- to remember window start
+
+        int required = counT.size();
+        int formed = 0;
+
+        for (int right = 0; right < s.size(); right++) {
+
+            char c = s[right];
+            windowCount[c]++;
+
+            // when a character count matches exactly
+            if (counT.count(c) && windowCount[c] == counT[c]) {
+                formed++;
+            }
+
+            // valid window → try shrinking
+            while (formed == required) {
+
+                if (right - left + 1 < minWindow) {
+                    minWindow = right - left + 1;
+                    start = left;
+                }
+
+                char leftChar = s[left];
+                windowCount[leftChar]--;
+
+                if (counT.count(leftChar) &&
+                    windowCount[leftChar] < counT[leftChar]) {
+                    formed--;
+                }
+
+                left++;   // shrink window
+            }
+        }
+
+        if (minWindow == INT_MAX) return "";
+        return s.substr(start, minWindow);
+    }
+};
+Given two strings s and t, return the shortest substring of s such that every character in t, including duplicates, is present in the substring. If such a substring does not exist, return an empty string "".
+
+You may assume that the correct output is always unique.
+
+Example 1:
+
+Input: s = "OUZODYXAZV", t = "XYZ"
+
+Output: "YXAZ"
+
+Explanation: "YXAZ" is the shortest substring that includes "X", "Y", and "Z" from string t.
+
+Example 2:
+
+Input: s = "xyz", t = "xyz"
+
+Output: "xyz"
+
+Example 3:
+
+Input: s = "x", t = "xy"
+
+Output: ""
+
+Constraints:
+
+    1 <= s.length <= 1000
+    1 <= t.length <= 1000
+    s and t consist of upperc
+
+
+
+    class Solution {
+    public:
+        int characterReplacement(std::string s, int k) {
+
+
+            unordered_map <char,int> cout;
+
+            int left = 0;
+            int res = 0;
+
+            int maxfreq = 0;
+
+
+            for (int right = 0 ; right<s.size();right++){
+
+                  cout[s[right]]++;
+                  maxfreq= max (cout[s[right]] , maxfreq);
+
+
+                  while ((right-left +1) -maxfreq > k ){
+
+
+                    cout[s[left]]--;
+                    left++;
+                  }
+
+                  res= max (res,right-left+1);
+
+
+
+            }
+
+
+            return res;
+
+        }
+    };
+    Longest Repeating Character Replacement
+    Medium Topics Company Tags
+    Hints
+
+    You are given a string s consisting of only uppercase english characters and an integer k. You can choose up to k characters of the string and replace them with any other uppercase English character.
+
+    After performing at most k replacements, return the length of the longest substring which contains only one distinct character.
+
+    Example 1:
+
+    Input: s = "XYYX", k = 2
+
+    Output: 4
+
+    Explanation: Either replace the 'X's with 'Y's, or replace the 'Y's with 'X's.
+
+    Example 2:
+
+    Input: s = "AAABABB", k = 1
+
+    Output: 5

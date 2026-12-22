@@ -1,0 +1,400 @@
+Pattern 1: Top K Largest Elements
+Problem
+
+Return the largest k elements.
+
+Idea
+
+Keep a min heap of size k.
+
+If heap size > k → pop smallest.
+At the end heap contains k largest elements.
+Code
+vector<int> topK(vector<int>& nums, int k) {
+    priority_queue<int, vector<int>, greater<int>> pq;
+
+    for (int x : nums) {
+        pq.push(x);
+
+        if (pq.size() > k)
+            pq.pop();
+    }
+
+    vector<int> ans;
+
+    while (!pq.empty()) {
+        ans.push_back(pq.top());
+        pq.pop();
+    }
+
+    return ans;
+}
+Recognition
+
+Questions containing:
+
+Top K
+K largest
+K highest scores
+K strongest
+
+👉 Use min heap size k
+
+Pattern 2: Kth Largest Element
+Problem
+
+Find kth largest number.
+
+Example:
+
+[3,2,1,5,6,4]
+k = 2
+
+answer = 5
+Idea
+
+Keep only k largest elements.
+
+Top of heap = kth largest.
+
+Code
+int findKthLargest(vector<int>& nums, int k) {
+
+    priority_queue<int, vector<int>, greater<int>> pq;
+
+    for (int x : nums) {
+
+        pq.push(x);
+
+        if (pq.size() > k)
+            pq.pop();
+    }
+
+    return pq.top();
+}
+Recognition
+
+Contains:
+
+kth largest
+kth highest
+
+👉 Min Heap
+
+Pattern 3: Kth Smallest Element
+Problem
+
+Find kth smallest.
+
+Idea
+
+Keep max heap of size k.
+
+Largest among current k smallest stays on top.
+
+Code
+int kthSmallest(vector<int>& nums, int k) {
+
+    priority_queue<int> pq;
+
+    for (int x : nums) {
+
+        pq.push(x);
+
+        if (pq.size() > k)
+            pq.pop();
+    }
+
+    return pq.top();
+}
+Recognition
+
+Contains:
+
+kth smallest
+
+👉 Max Heap
+
+Pattern 4: K Closest Points to Origin
+Problem
+
+LeetCode 973.
+
+Idea
+
+Distance:
+
+x*x + y*y
+
+Need k closest.
+
+Keep max heap size k.
+
+When heap exceeds k remove farthest point.
+
+Code
+vector<vector<int>> kClosest(vector<vector<int>>& points, int k) {
+
+    priority_queue<pair<int, vector<int>>> pq;
+
+    for (auto& p : points) {
+
+        int dist = p[0]*p[0] + p[1]*p[1];
+
+        pq.push({dist, p});
+
+        if (pq.size() > k)
+            pq.pop();
+    }
+
+    vector<vector<int>> ans;
+
+    while (!pq.empty()) {
+        ans.push_back(pq.top().second);
+        pq.pop();
+    }
+
+    return ans;
+}
+Recognition
+
+Contains:
+
+closest
+nearest
+shortest distance
+
+👉 Usually Max Heap Size K
+
+Pattern 5: Merge K Sorted Lists
+Problem
+
+LeetCode 23.
+
+Idea
+
+Take smallest element among k lists.
+
+Min heap stores:
+
+(value, node)
+Code
+class cmp {
+public:
+    bool operator()(ListNode* a, ListNode* b) {
+        return a->val > b->val;
+    }
+};
+
+ListNode* mergeKLists(vector<ListNode*>& lists) {
+
+    priority_queue<
+        ListNode*,
+        vector<ListNode*>,
+        cmp
+    > pq;
+
+    for (auto node : lists)
+        if (node)
+            pq.push(node);
+
+    ListNode dummy(0);
+    ListNode* tail = &dummy;
+
+    while (!pq.empty()) {
+
+        auto node = pq.top();
+        pq.pop();
+
+        tail->next = node;
+        tail = tail->next;
+
+        if (node->next)
+            pq.push(node->next);
+    }
+
+    return dummy.next;
+}
+Recognition
+
+Contains:
+
+merge k sorted arrays
+merge k sorted lists
+k streams
+
+👉 Min Heap
+
+Pattern 6: Meeting Rooms II
+Problem
+
+Minimum rooms needed.
+
+Idea
+
+Sort by start time.
+
+Heap stores ending times.
+
+If current meeting starts after earliest ending:
+
+pop
+
+Reuse room.
+
+Code
+int minMeetingRooms(vector<vector<int>>& intervals) {
+
+    sort(intervals.begin(), intervals.end());
+
+    priority_queue<
+        int,
+        vector<int>,
+        greater<int>
+    > pq;
+
+    for (auto& m : intervals) {
+
+        if (!pq.empty() && pq.top() <= m[0])
+            pq.pop();
+
+        pq.push(m[1]);
+    }
+
+    return pq.size();
+}
+Recognition
+
+Contains:
+
+rooms
+scheduling
+intervals overlap
+
+👉 Min Heap
+
+Pattern 7: Task Scheduler
+Problem
+
+Most frequent task first.
+
+Idea
+
+Always execute task with highest frequency.
+
+Use Max Heap.
+
+Code
+priority_queue<int> pq;
+
+for (auto& [c, f] : freq)
+    pq.push(f);
+
+(Full solution longer but interviewers care about recognizing max heap.)
+
+Recognition
+
+Contains:
+
+frequency
+most frequent
+scheduling
+
+👉 Max Heap
+
+Pattern 8: Frequency Problems
+Top K Frequent Elements
+
+LeetCode 347.
+
+Code
+vector<int> topKFrequent(vector<int>& nums, int k) {
+
+    unordered_map<int,int> freq;
+
+    for (int x : nums)
+        freq[x]++;
+
+    priority_queue<
+        pair<int,int>,
+        vector<pair<int,int>>,
+        greater<pair<int,int>>
+    > pq;
+
+    for (auto& [num,f] : freq) {
+
+        pq.push({f,num});
+
+        if (pq.size() > k)
+            pq.pop();
+    }
+
+    vector<int> ans;
+
+    while (!pq.empty()) {
+        ans.push_back(pq.top().second);
+        pq.pop();
+    }
+
+    return ans;
+}
+Recognition
+
+Contains:
+
+top k frequent
+most common words
+highest frequency
+
+👉 Min Heap Size K
+
+Pattern 9: Multi-Source BFS + Heap
+Problem
+
+Network Delay Time
+Dijkstra
+
+Idea
+
+Always process smallest distance first.
+
+Code
+priority_queue<
+    pair<int,int>,
+    vector<pair<int,int>>,
+    greater<pair<int,int>>
+> pq;
+
+Store:
+
+(distance,node)
+Recognition
+
+Contains:
+
+shortest path
+minimum cost
+weighted graph
+
+👉 Min Heap
+
+Interview Cheat Sheet
+Question Says	Heap
+Top K Largest	Min Heap
+Kth Largest	Min Heap
+Kth Smallest	Max Heap
+Top K Frequent	Min Heap
+Closest Points	Max Heap
+Merge K Sorted Lists	Min Heap
+Meeting Rooms	Min Heap
+Dijkstra	Min Heap
+Most Frequent Task	Max Heap
+The One Rule To Remember
+
+If you need the K best elements, ask:
+
+What do I want to throw away?
+Want K largest → throw away small → Min Heap
+Want K smallest → throw away large → Max Heap
+Want K closest → throw away farthest → Max Heap
+Want K farthest → throw away closest → Min Hea
